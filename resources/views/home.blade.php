@@ -90,6 +90,23 @@ $ curl -X POST {{ url('/post') }} -H "Content-Type: application/json" -d '{"mess
                 </div>
             </section>
 
+            <!-- What is an HTTP mirror -->
+            <section class="mb-20">
+                <div class="max-w-3xl mx-auto">
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-gray-900 dark:text-white mb-6 text-center">
+                        What is an HTTP mirror?
+                    </h2>
+                    <div class="space-y-4 text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <p>
+                            An HTTP mirror, sometimes called an echo server, sends your request straight back to you. Whatever you send comes back in the response: the method, the headers, the query string and the body. So you see exactly what arrived, instead of guessing.
+                        </p>
+                        <p>
+                            Point a webhook at <code class="text-base font-mono text-primary">/post</code> and you see the exact payload and headers the sender produces.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
             <!-- Available Endpoints -->
             <section class="mb-20">
                 <div class="text-center mb-16">
@@ -677,6 +694,44 @@ curl -u ohdear:best-monitoring-service-ever {{ url('/basic-auth') }}</code></pre
 # Without credentials, returns 401 Unauthorized</code></pre>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Why we built it -->
+            <section class="mb-20">
+                <div class="max-w-3xl mx-auto">
+                    <h2 class="text-3xl sm:text-4xl font-semibold text-gray-900 dark:text-white mb-6 text-center">
+                        Why we built Request Mirror
+                    </h2>
+                    <div class="space-y-4 text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <p>
+                            <a href="https://ohdear.app" target="_blank" class="text-primary font-medium">Oh Dear</a> monitors websites. Our uptime check warns you when your site goes down, and our test suite has to prove that it does.
+                        </p>
+                        <p>
+                            So our end-to-end tests need a site that is down. Taking a real service down for a test is not practical. Instead, Request Mirror returns any status code you ask for. A request to <a href="/status/500" class="font-mono text-base text-primary">/status/500</a> answers with status code 500, just like a site that is down. Open it in your browser and check the status code in your developer tools.
+                        </p>
+                        <p>In our tests, that looks like this (simplified):</p>
+                    </div>
+                    <div class="bg-gray-900 dark:bg-gray-800 rounded-xl p-6 border border-gray-800 my-8">
+                        <pre class="text-sm text-gray-300 overflow-x-auto"><code>it('can send a notification when the site is down', function () {
+    performUptimeCheck('{{ url('/status/500') }}');
+
+    Notification::assertSent(UptimeCheckFailedNotification::class);
+});</code></pre>
+                    </div>
+                    <div class="space-y-4 text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <p>
+                            Our uptime check has <a href="https://ohdear.app/docs/features/uptime-and-performance-monitoring#uptime-options" target="_blank" class="text-primary font-medium">many options</a>. To test all of them, we added more endpoints. For example, <code class="text-base font-mono text-primary">/get</code> sends back the headers you add to a request:
+                        </p>
+                    </div>
+                    <div class="bg-gray-900 dark:bg-gray-800 rounded-xl p-6 border border-gray-800 mt-8">
+                        <pre class="text-sm text-gray-300 overflow-x-auto"><code>$response = Http::withHeaders([
+    'extra-header' => 'extra-value',
+])->get('{{ url('/get') }}');
+
+// The headers key of the JSON response contains extra-header.
+$response->json('headers');</code></pre>
                     </div>
                 </div>
             </section>
